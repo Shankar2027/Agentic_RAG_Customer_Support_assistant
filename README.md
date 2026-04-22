@@ -2,95 +2,101 @@
 -----
 
 ````markdown
-# Agentic RAG Customer Support Assistant 🚀
-### Built with LangGraph, ChromaDB, and Llama-3 (Groq)
+# 🤖 Agentic-RAG: Intelligent Customer Support with HITL
+### Orchestrating LLM Reliability with LangGraph, ChromaDB, and Llama-3.3
 
-[![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![LangChain](https://img.shields.io/badge/Framework-LangChain-green.svg)](https://www.langchain.com/)
-[![Innomatics](https://img.shields.io/badge/Internship-Innomatics_Research_Labs-red.svg)](https://www.innomatics.in/)
+![Banner](https://img.shields.io/badge/Innomatics-Final_Project-orange?style=for-the-badge)
+![LangGraph](https://img.shields.io/badge/Flow-LangGraph-blue?style=for-the-badge)
+![Groq](https://img.shields.io/badge/Speed-Groq_Llama3-black?style=for-the-badge)
 
-## 📌 Project Overview
-This project is a production-grade **Retrieval-Augmented Generation (RAG)** system designed for automated customer support. Unlike standard RAG pipelines, this assistant utilizes **Agentic Orchestration** via LangGraph to perform **Human-in-the-Loop (HITL)** escalation when a query falls outside the knowledge base.
+## 🌟 Executive Summary
+In an era where LLM hallucinations can damage brand trust, **Agentic-RAG** provides a robust solution. This isn't just a chatbot; it's a **state-aware AI Agent**. By leveraging **LangGraph**, the system evaluates its own retrieval quality in real-time. If the knowledge base cannot confidently answer a user, the system autonomously triggers a **Human-in-the-Loop (HITL)** escalation path.
 
-### Key Features
-* **Stateful Orchestration:** Uses LangGraph to manage complex decision-making nodes.
-* **Relevance Filtering:** Implements a similarity-threshold gate to prevent LLM hallucinations.
-* **Autonomous Escalation:** Automatically routes out-of-scope queries (e.g., general knowledge) to a human escalation node.
-* **High-Speed Inference:** Powered by **Llama-3.3-70b** via Groq Cloud for near-instant responses.
+---
 
-## 🏗️ System Architecture
-The system follows a modular architecture:
-1.  **Ingestion:** PDF documents are processed, chunked (1000 chars, 100 overlap), and embedded using `all-MiniLM-L6-v2`.
-2.  **Storage:** Vectors are stored in a local **ChromaDB** instance for persistence.
-3.  **Graph Logic:** * `Retrieve`: Fetches context based on semantic similarity.
-    * `Router`: Analyzes relevance scores.
-    * `Generate`: Formulates a response if context is valid.
-    * `Escalate`: Triggers if the confidence score is below the threshold.
+## 🏗️ System Architecture & Workflow
 
+The intelligence of this system lies in its **Directed Acyclic Graph (DAG)** structure, which ensures that every query follows a strictly governed path of logic.
 
+### Data Engineering Pipeline
+1. **Semantic Ingestion:** PDF documentation is parsed and decomposed using `RecursiveCharacterTextSplitter`.
+2. **Vector Space:** Chunks are mapped into a 384-dimensional vector space using `all-MiniLM-L6-v2`.
+3. **Persistence:** Indexed data is managed locally via **ChromaDB** for rapid semantic retrieval.
 
-## 🛠️ Tech Stack
-* **Orchestration:** LangGraph, LangChain
-* **LLM:** Llama-3.3-70b-Versatile (Groq)
-* **Vector DB:** ChromaDB
-* **Embeddings:** HuggingFace (`all-MiniLM-L6-v2`)
-* **Environment:** Python 3.10+
+### Agentic Decision Flow
+- **Retrieve Node:** Fetches top-k relevant documentation chunks.
+- **Conditional Router:** Evaluates the `Similarity Score`. 
+- **Generation Node:** If `Score > 0.3`, the Llama-3 model synthesizes a professional response.
+- **Escalation Node:** If `Score < 0.3`, the agent acknowledges its limitation and triggers the human hand-off.
 
-## 🚀 Getting Started
+---
 
-### 1. Prerequisites
-* Python 3.10 or higher
-* A Groq Cloud API Key (Get it at [console.groq.com](https://console.groq.com/))
+## 🛠️ The Tech Stack
+| Layer | Technology | Role |
+| :--- | :--- | :--- |
+| **Brain** | Llama-3.3-70b (via Groq) | Advanced reasoning & response synthesis |
+| **Orchestrator** | LangGraph | State management and conditional routing |
+| **Memory** | ChromaDB | Persistent semantic vector storage |
+| **Embeddings** | HuggingFace Transformers | Mathematical representation of text |
+| **Observability** | LangSmith | Real-time tracing and debugging |
 
-### 2. Installation
+---
+
+## 🚀 Deployment Guide
+
+### 1. Environment Setup
 ```bash
-# Clone the repository
 git clone [https://github.com/YOUR_USERNAME/rag_customer_support.git](https://github.com/YOUR_USERNAME/rag_customer_support.git)
 cd rag_customer_support
-
-# Create a virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
+python -m venv myworld
+source myworld/Scripts/activate  # Windows
 pip install -r requirements.txt
 ````
 
-### 3\. Configuration
-
-Create a `.env` file in the root directory and add your credentials:
+### 2\. Configuration (`.env`)
 
 ```env
-GROQ_API_KEY=your_groq_api_key_here
+GROQ_API_KEY=ls_...
+LANGCHAIN_API_KEY=lsv2_...
 LANGCHAIN_TRACING_V2=true
-LANGCHAIN_API_KEY=your_langsmith_key_here
-LANGCHAIN_PROJECT=RAG_Support_Assistant
+LANGCHAIN_PROJECT=Innomatics_Final_Project
 ```
 
-### 4\. Running the System
+### 3\. Execution
 
 ```bash
-# Step 1: Ingest the knowledge base
+# Ingest Knowledge Base
 python -m src.ingestion
 
-# Step 2: Run the Assistant
+# Launch Assistant
 python main.py
 ```
 
-## 🧪 Testing and Verification
+-----
 
-| Scenario | Sample Query | Expected Outcome |
-| :--- | :--- | :--- |
-| **Valid Query** | "What is the refund policy?" | **Generate Node:** Returns 30-day policy from PDF. |
-| **Out-of-Scope** | "What is the weather in Paris?" | **Escalate Node:** Triggers "Connecting to Human Agent". |
+## 🧪 Advanced Testing Scenarios
 
-## 🛡️ Design Decisions & Challenges
+### ✅ The "Confused User" Test (OOD)
 
-  * **Threshold Tuning:** A similarity score threshold of **0.3** was implemented to balance between strict retrieval and flexible conversation.
-  * **HITL Integration:** To maintain brand trust, the system is designed to admit ignorance rather than hallucinate, achieved through LangGraph's conditional routing.
+**Query:** *"How do I bake a chocolate cake?"*
+**Logic:** The retriever finds a score of **-0.49**.
+**Result:** `---ESCALATING TO HUMAN---`. The system maintains integrity by refusing to answer out-of-scope questions.
 
-## 👨‍💻 Author
+### ✅ The "Policy Expert" Test (In-Domain)
 
-**Mopur Shankar Reddy** *Agentic AI Intern | Innomatics Research Labs* [LinkedIn](https://www.google.com/search?q=https://www.linkedin.com/in/YOUR_PROFILE) | [GitHub](https://www.google.com/search?q=https://github.com/YOUR_USERNAME)
+**Query:** *"What is the refund policy?"*
+**Logic:** The retriever finds a high-confidence match in `knowledge_base.pdf`.
+**Result:** `Final Answer: 30-day refund for unused products.`
 
-```
+-----
+
+## 🛡️ Design Philosophy & Trade-offs
+
+  - **Why LangGraph?** Traditional LangChain chains are linear. LangGraph allows for "cycles" and "conditional branching," making the AI behave like an agent rather than a simple script.
+  - **Similarity Threshold:** A value of `0.3` was chosen through empirical testing to minimize False Negatives while maximizing Hallucination Protection.
+
+-----
+
+## 👨‍💻 Developer
+
+**Mopur Shankar Reddy** *Agentic AI Intern | Innomatics Research Labs* 
